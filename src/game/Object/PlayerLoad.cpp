@@ -641,6 +641,9 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
 
     _LoadSpells(holder->GetResult(PLAYER_LOGIN_QUERY_LOADSPELLS));
 
+    // custom: share profession skills and recipes across the account
+    _LoadSharedProfessions();
+
     // after spell load
     InitTalentForLevel();
     learnDefaultSpells();
