@@ -998,6 +998,26 @@ bool Player::Create(uint32 guidlow, const std::string& name, uint8 race, uint8 c
         }
     }
 
+    // custom: put a large bag into each of the four bag slots (0 = off)
+    if (uint32 bagEntry = sWorld.getConfig(CONFIG_UINT32_START_BAG_ENTRY))
+    {
+        for (uint8 i = 0; i < 4; ++i)
+        {
+            uint16 dest;
+            uint8 slot = INVENTORY_SLOT_BAG_START + i;
+            InventoryResult msg = CanEquipNewItem(slot, dest, bagEntry, false);
+            if (msg == EQUIP_ERR_OK)
+            {
+                EquipNewItem(dest, bagEntry, true);
+            }
+            else
+            {
+                sLog.outError("Start bag %u: slot %u failed (result %u)",
+                    bagEntry, uint32(slot), uint32(msg));
+            }
+        }
+    }
+
     for (PlayerCreateInfoItems::const_iterator item_id_itr = info->item.begin(); item_id_itr != info->item.end(); ++item_id_itr)
     {
         StoreNewItemInBestSlots(item_id_itr->item_id, item_id_itr->item_amount);
