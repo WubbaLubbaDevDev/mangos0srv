@@ -2054,7 +2054,13 @@ Eluna.ScriptPath = "lua_scripts"
 #       Default: 0 (Disabled)
 #                1 (Enabled)
 #
+#   Custom.StartBags.Entry
+#       Item entry of a bag equipped into each of the four bag slots of new characters.
+#       Default: 0 (Disabled)
+#                14156 (Bottomless Bag, 18 slots in 1.12)
+#
 ###################################################################################################
 
 Custom.Speed.Multiplier = 1.0
 Account.SharedProfessions = 0
+Custom.StartBags.Entry = 0
