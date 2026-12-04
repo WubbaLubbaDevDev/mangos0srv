@@ -158,6 +158,7 @@ void Unit::UpdateSpeed(UnitMoveType mtype, bool forced, float ratio)
         {
             speed *= sWorld.getConfig(((Player*)this)->InBattleGround() ? CONFIG_FLOAT_GHOST_RUN_SPEED_BG : CONFIG_FLOAT_GHOST_RUN_SPEED_WORLD);
         }
+        speed *= sWorld.getConfig(CONFIG_FLOAT_CUSTOM_SPEED_MULTIPLIER);
     }
 
     // Apply strongest slow aura mod to speed
