@@ -88,6 +88,7 @@
 #ifdef ENABLE_PLAYERBOTS
 #include "playerbot.h"
 #endif /* ENABLE_PLAYERBOTS */
+#include <algorithm>
 
 // corpse reclaim times
 #define DEATH_EXPIRE_STEP (5*MINUTE)
