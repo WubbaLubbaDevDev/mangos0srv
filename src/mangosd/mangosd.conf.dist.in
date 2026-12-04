@@ -2040,3 +2040,15 @@ Eluna.CompatibilityMode = false
 Eluna.OnlyOnMaps = ""
 Eluna.TraceBack = false
 Eluna.ScriptPath = "lua_scripts"
+
+###################################################################################################
+# CUSTOM
+#
+#    Custom.Speed.Multiplier
+#        Movement speed multiplier for players and their pets.
+#        Range: 0.1 - 5.0
+#        Default: 1.0
+#
+###################################################################################################
+
+Custom.Speed.Multiplier = 1.0
