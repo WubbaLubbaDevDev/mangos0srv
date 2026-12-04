@@ -1550,7 +1550,7 @@ void Pet::UpdateSpeed(UnitMoveType mtype, bool forced, float ratio)
         speed *= 1.14286f;
     }
 
-    SetSpeedRate(mtype, speed * ratio, forced);
+    SetSpeedRate(mtype, speed * ratio * sWorld.getConfig(CONFIG_FLOAT_CUSTOM_SPEED_MULTIPLIER), forced);
 }
 
 /**
