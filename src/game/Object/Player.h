@@ -3813,6 +3813,9 @@ class Player : public Unit
         // Load player skills from the database
         void _LoadSkills(QueryResult* result);
 
+        /// Pulls profession skills and recipes from sibling characters (custom).
+        void _LoadSharedProfessions();
+
         // Load player spells from the database
         void _LoadSpells(QueryResult* result);
 

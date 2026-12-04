@@ -88,6 +88,7 @@
 #ifdef ENABLE_PLAYERBOTS
 #include "playerbot.h"
 #endif /* ENABLE_PLAYERBOTS */
+#include <algorithm>
 
 // corpse reclaim times
 #define DEATH_EXPIRE_STEP (5*MINUTE)
@@ -640,6 +641,9 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     }
 
     _LoadSpells(holder->GetResult(PLAYER_LOGIN_QUERY_LOADSPELLS));
+
+    // custom: share profession skills and recipes across the account
+    _LoadSharedProfessions();
 
     // after spell load
     InitTalentForLevel();
@@ -2066,4 +2070,81 @@ bool Player::_LoadHomeBind(QueryResult* result)
         m_homebindMapId, m_homebindAreaId, m_homebindX, m_homebindY, m_homebindZ);
 
     return true;
+}
+
+/**
+ * @brief Pulls profession skills and recipes from sibling characters.
+ *
+ * Recipes first: addSpell may call SetSkill and overwrite skill values.
+ * Skills last, so max(char, siblings) wins and nothing is ever lowered.
+ */
+void Player::_LoadSharedProfessions()
+{
+    if (!sWorld.getConfig(CONFIG_BOOL_ACCOUNT_SHARED_PROFESSIONS))
+    {
+        return;
+    }
+
+#ifdef ENABLE_PLAYERBOTS
+    if (GetPlayerbotAI())
+    {
+        return;
+    }
+#endif /* ENABLE_PLAYERBOTS */
+
+    QueryResult* spells = CharacterDatabase.PQuery(
+        "SELECT DISTINCT cs.`spell` FROM `character_spell` cs "
+        "JOIN `characters` c ON c.`guid` = cs.`guid` "
+        "WHERE c.`account` = '%u' AND c.`guid` <> '%u' AND cs.`disabled` = 0",
+        GetSession()->GetAccountId(), GetGUIDLow());
+    if (spells)
+    {
+        do
+        {
+            uint32 spellId = spells->Fetch()[0].GetUInt32();
+            if (HasSpell(spellId))
+            {
+                continue;
+            }
+
+            SkillLineAbilityMapBounds bounds =
+                sSpellMgr.GetSkillLineAbilityMapBounds(spellId);
+            for (SkillLineAbilityMap::const_iterator itr = bounds.first;
+                 itr != bounds.second; ++itr)
+            {
+                if (IsProfessionSkill(itr->second->SkillLine))
+                {
+                    addSpell(spellId, true, false, false, false);
+                    break;
+                }
+            }
+        }
+        while (spells->NextRow());
+        delete spells;
+    }
+
+    QueryResult* skills = CharacterDatabase.PQuery(
+        "SELECT cs.`skill`, MAX(cs.`value`), MAX(cs.`max`) "
+        "FROM `character_skills` cs "
+        "JOIN `characters` c ON c.`guid` = cs.`guid` "
+        "WHERE c.`account` = '%u' AND c.`guid` <> '%u' GROUP BY cs.`skill`",
+        GetSession()->GetAccountId(), GetGUIDLow());
+    if (skills)
+    {
+        do
+        {
+            Field* fields = skills->Fetch();
+            uint16 skill = fields[0].GetUInt16();
+            if (!IsProfessionSkill(skill) || !sSkillLineStore.LookupEntry(skill))
+            {
+                continue;
+            }
+
+            uint16 value = std::max<uint16>(fields[1].GetUInt16(), GetSkillValue(skill));
+            uint16 maxValue = std::max<uint16>(fields[2].GetUInt16(), GetMaxSkillValue(skill));
+            SetSkill(skill, value, maxValue);
+        }
+        while (skills->NextRow());
+        delete skills;
+    }
 }

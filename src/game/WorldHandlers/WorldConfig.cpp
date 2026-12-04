@@ -643,6 +643,7 @@ void World::LoadConfigSettings(bool reload)
 
     // AH Service custody escrow ledger
     setConfig(CONFIG_BOOL_AH_CUSTODY, "AH.Service.Custody", false);
+    setConfig(CONFIG_BOOL_ACCOUNT_SHARED_PROFESSIONS, "Account.SharedProfessions", false);
 
     // AH Service worker write-authority (SP-2). BOOT-LATCHED (spec decision 7):
     // configNoReload returns true only when !reload; on `.reload config` it
