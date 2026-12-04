@@ -253,6 +253,8 @@ void World::LoadConfigSettings(bool reload)
     setConfig(CONFIG_UINT32_MAX_WHOLIST_RETURNS, "MaxWhoListReturns", 49);
     setConfig(CONFIG_UINT32_AUTOBROADCAST_INTERVAL, "AutoBroadcast", 600);
 
+    setConfig(CONFIG_UINT32_START_BAG_ENTRY, "Custom.StartBags.Entry", 0);
+
     // Warden takes one immutable policy snapshot when a session is admitted.
     // Normalize here so no downstream component can observe unsafe ranges.
     setConfig(CONFIG_UINT32_WARDEN_ENFORCEMENT_MODE,
