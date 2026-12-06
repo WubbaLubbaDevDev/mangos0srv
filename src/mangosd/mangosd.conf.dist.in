@@ -2059,8 +2059,17 @@ Eluna.ScriptPath = "lua_scripts"
 #       Default: 0 (Disabled)
 #                14156 (Bottomless Bag, 18 slots in 1.12)
 #
+#    Custom.SyncCraftingMaterials.Enable
+#        On character login, replace all trade goods (item class 7) in the
+#        backpack, bags and bank with those of the account's most recently
+#        online other character. Items that do not exist there are deleted.
+#        If the items do not fit (bags first, then bank), nothing is changed.
+#        WARNING: destructive. Back up the character DB before enabling.
+#        Default: 0 (disabled)
+#                 1 (enabled)
 ###################################################################################################
 
 Custom.Speed.Multiplier = 1.0
 Account.SharedProfessions = 0
 Custom.StartBags.Entry = 0
+Custom.SyncCraftingMaterials.Enable = 0
