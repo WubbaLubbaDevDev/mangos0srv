@@ -3815,7 +3815,8 @@ class Player : public Unit
 
         /// Pulls profession skills and recipes from sibling characters (custom).
         void _LoadSharedProfessions();
-
+        uint32 _GetCraftingSyncSourceGuid();
+        
         // Load player spells from the database
         void _LoadSpells(QueryResult* result);
 

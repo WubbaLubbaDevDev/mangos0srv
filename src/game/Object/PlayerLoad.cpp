@@ -2148,3 +2148,37 @@ void Player::_LoadSharedProfessions()
         delete skills;
     }
 }
+
+/**
+ * @brief custom: finds the account's most recently online other character.
+ *
+ * @return The low GUID of that character, or 0 if there is none.
+ */
+uint32 Player::_GetCraftingSyncSourceGuid()
+{
+    if (!sWorld.getConfig(CONFIG_BOOL_ACCOUNT_SYNC_CRAFTING_MATERIALS))
+    {
+        return 0;
+    }
+
+#ifdef ENABLE_PLAYERBOTS
+    if (GetPlayerbotAI())
+    {
+        return 0;
+    }
+#endif /* ENABLE_PLAYERBOTS */
+
+    QueryResult* result = CharacterDatabase.PQuery(
+        "SELECT `guid` FROM `characters` "
+        "WHERE `account` = '%u' AND `guid` <> '%u' AND `logout_time` > 0 "
+        "ORDER BY `logout_time` DESC LIMIT 1",
+        GetSession()->GetAccountId(), GetGUIDLow());
+    if (!result)
+    {
+        return 0;
+    }
+
+    uint32 guid = result->Fetch()[0].GetUInt32();
+    delete result;
+    return guid;
+}
