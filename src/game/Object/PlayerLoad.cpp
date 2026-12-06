@@ -2150,6 +2150,47 @@ void Player::_LoadSharedProfessions()
 }
 
 /**
+ * @brief custom: sums up the trade goods of the sync source character.
+ *
+ * @param result Query result of PLAYER_LOGIN_QUERY_LOADCRAFTSOURCE (consumed).
+ * @param materials Output: item entry -> total count.
+ */
+void Player::_ReadCraftingMaterials(QueryResult* result, std::map<uint32, uint32>& materials)
+{
+    if (!result)
+    {
+        return;
+    }
+
+    do
+    {
+        Field* fields = result->Fetch();
+        uint32 entry = fields[0].GetUInt32();
+
+        ItemPrototype const* proto = ObjectMgr::GetItemPrototype(entry);
+        if (!proto || proto->Class != ITEM_CLASS_TRADE_GOODS)
+        {
+            continue;
+        }
+
+        Tokens tokens = StrSplit(fields[1].GetCppString(), " ");
+        if (tokens.size() <= size_t(ITEM_FIELD_STACK_COUNT))
+        {
+            continue;
+        }
+
+        uint32 count = std::strtoul(tokens[ITEM_FIELD_STACK_COUNT].c_str(), NULL, 10);
+        if (count)
+        {
+            materials[entry] += count;
+        }
+    }
+    while (result->NextRow());
+
+    delete result;
+}
+
+/**
  * @brief custom: finds the account's most recently online other character.
  *
  * @return The low GUID of that character, or 0 if there is none.

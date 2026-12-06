@@ -150,6 +150,17 @@ bool LoginQueryHolder::Initialize()
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADHONORCP,         "SELECT `victim_type`,`victim`,`honor`,`date`,`type` FROM `character_honor_cp` WHERE `used`=0 AND `guid`='%u'", m_guid.GetCounter());
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADREPUTATION,      "SELECT `faction`,`standing`,`flags` FROM `character_reputation` WHERE `guid` = '%u'", m_guid.GetCounter());
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADINVENTORY,       "SELECT `data`,`bag`,`slot`,`item`,`item_template` FROM `character_inventory` JOIN `item_instance` ON `character_inventory`.`item` = `item_instance`.`guid` WHERE `character_inventory`.`guid` = '%u' ORDER BY `bag`,`slot`", m_guid.GetCounter());
+    // custom: trade goods of the account's last-online other character
+    if (sWorld.getConfig(CONFIG_BOOL_ACCOUNT_SYNC_CRAFTING_MATERIALS))
+    {
+        res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADCRAFTSOURCE,
+            "SELECT `item_template`, `data` FROM `character_inventory` "
+            "JOIN `item_instance` ON `character_inventory`.`item` = `item_instance`.`guid` "
+            "WHERE `character_inventory`.`guid` = ("
+            "SELECT `guid` FROM `characters` WHERE `account` = '%u' AND `guid` <> '%u' "
+            "AND `logout_time` > 0 ORDER BY `logout_time` DESC LIMIT 1)",
+            m_accountId, m_guid.GetCounter());
+    }
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADITEMLOOT,        "SELECT `guid`,`itemid`,`amount`,`property` FROM `item_loot` WHERE `owner_guid` = '%u'", m_guid.GetCounter());
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADACTIONS,         "SELECT `button`,`action`,`type` FROM `character_action` WHERE `guid` = '%u' ORDER BY `button`", m_guid.GetCounter());
     res &= SetPQuery(PLAYER_LOGIN_QUERY_LOADSOCIALLIST,      "SELECT `friend`,`flags` FROM `character_social` WHERE `guid` = '%u' LIMIT 255", m_guid.GetCounter());

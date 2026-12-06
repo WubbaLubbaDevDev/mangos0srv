@@ -833,6 +833,7 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOADSKILLS,
     PLAYER_LOGIN_QUERY_LOADMAILS,
     PLAYER_LOGIN_QUERY_LOADMAILEDITEMS,
+    PLAYER_LOGIN_QUERY_LOADCRAFTSOURCE,
 
     MAX_PLAYER_LOGIN_QUERY
 };
@@ -3815,6 +3816,7 @@ class Player : public Unit
 
         /// Pulls profession skills and recipes from sibling characters (custom).
         void _LoadSharedProfessions();
+        void _ReadCraftingMaterials(QueryResult* result, std::map<uint32, uint32>& materials);
         uint32 _GetCraftingSyncSourceGuid();
         
         // Load player spells from the database
